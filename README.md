@@ -5,9 +5,10 @@
 ## Публікація на Cloudflare Pages
 
 - Framework preset: **None**
-- Build command: залишити порожнім
-- Build output directory: `/` (корінь репозиторію)
-- Root directory: `/`
+- Framework preset: **None**
+- Build command: `exit 0`
+- Build output directory: `.` (корінь репозиторію, де лежить `index.html`)
+- Root directory: залишити порожнім
 - Після першого підключення репозиторію кожен commit до `main` запускає нове розгортання.
 
 Файл `index.html` — головна сторінка. Файл `_headers` задає HTTP-заголовки. Supabase Edge Functions використовуються лише як API авторизації; вони не призначені для роздачі HTML.
