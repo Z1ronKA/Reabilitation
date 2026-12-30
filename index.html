@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Електронний журнал реабілітаційного центру</title>
+    <style>
+        :root {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --border-light: #e2e8f0;
+
+            --accent-teal: #0d9488;
+            --accent-teal-hover: #0f766e;
+
+            --prio-bg: #fffbeb;
+            --prio-border: #f59e0b;
+            --prio-badge-bg: #fef3c7;
+            --prio-badge-text: #b45309;
+
+            --done-bg: #dcfce7;
+            --done-border: #16a34a;
+            --done-text: #14532d;
+            --done-subtext: #166534;
+            --done-card-inner: rgba(255, 255, 255, 0.72);
+
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .container { max-width: 1380px; margin: 0 auto; padding: 0 16px; width: 100%; }
+
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0d9488, #0284c7);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .brand-title h1 { font-size: 1.15rem; font-weight: 800; }
+        .brand-title p { font-size: 0.8rem; color: var(--text-muted); }
+
+        .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-primary { background: var(--accent-teal); border-color: var(--accent-teal); color: #ffffff; }
+        .btn-primary:hover { background: var(--accent-teal-hover); }
+        .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+        .btn-danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 18px;
+        }
+        @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        .stat-card:hover { border-color: var(--accent-teal); }
+
+        .stat-label { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+        .stat-value { font-size: 1.55rem; font-weight: 800; line-height: 1.1; }
+        .stat-military { border-left: 4px solid #d97706; }
+        .stat-military .stat-value { color: #b45309; }
+        .stat-veteran { border-left: 4px solid #0284c7; }
+        .stat-veteran .stat-value { color: #0369a1; }
+        .stat-family { border-left: 4px solid #8b5cf6; }
+        .stat-family .stat-value { color: #6d28d9; }
+        .stat-idp { border-left: 4px solid #0d9488; }
+        .stat-idp .stat-value { color: #0f766e; }
+        .stat-civilian { border-left: 4px solid #64748b; }
+        .stat-civilian .stat-value { color: #334155; }
+        .stat-prio { border-left: 4px solid #eab308; }
+        .stat-prio .stat-value { color: #a16207; }
+        .stat-waiting { border-left: 4px solid #6366f1; }
+        .stat-waiting .stat-value { color: #4338ca; }
+        .stat-done { border-left: 4px solid #16a34a; background: #f0fdf4; }
+        .stat-done .stat-value { color: #15803d; }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+            margin-top: 18px;
+            margin-bottom: 40px;
+            align-items: start;
+        }
+        @media (max-width: 1024px) { .main-layout { grid-template-columns: 1fr; } }
+
+        .panel-card, .toolbar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .form-sticky { position: sticky; top: 84px; }
+        @media (max-width: 1024px) { .form-sticky { position: static; } }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .panel-header h2 { font-size: 1.05rem; font-weight: 800; }
+
+        .edit-badge {
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid #f59e0b;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 480px) { .form-row-2 { grid-template-columns: 1fr; } }
+
+        label.field-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+        .required-star { color: var(--danger); }
+
+        input[type="text"], input[type="tel"], input[type="date"], textarea, select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: #ffffff;
+        }
+
+        textarea { resize: vertical; min-height: 62px; }
+
+        .tags-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cat-chip {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 999px;
+            border: 1.5px solid var(--border-color);
+            background: #f8fafc;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .cat-chip.active { background: var(--accent-teal); border-color: var(--accent-teal); color: #ffffff; }
+        .cat-chip.active[data-cat="Військовий"], .cat-chip.active[data-cat="Ветеран"] {
+            background: #d97706; border-color: #b45309; color: #ffffff;
+        }
+
+        .priority-toggle-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1.5px dashed #f59e0b;
+            background: #fffbeb;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .priority-toggle-box input[type="checkbox"] { width: 18px; height: 18px; accent-color: #d97706; }
+        .priority-toggle-text strong { display: block; font-size: 0.84rem; color: #92400e; }
+        .priority-toggle-text span { font-size: 0.75rem; color: #b45309; }
+
+        .date-mode-box { background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 14px; }
+        .segmented-control { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; padding: 3px; border-radius: 8px; margin-top: 6px; }
+        .seg-btn { border: none; background: transparent; padding: 6px 8px; font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); border-radius: 6px; cursor: pointer; }
+        .seg-btn.active { background: #ffffff; color: var(--accent-teal-hover); }
+        .manual-date-wrapper { margin-top: 8px; }
+        .auto-date-preview { margin-top: 6px; font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+
+        .toolbar-card { padding: 14px 16px; box-shadow: var(--shadow-sm); margin-bottom: 14px; }
+        .toolbar-top { display: grid; grid-template-columns: 1fr 270px; gap: 10px; align-items: center; }
+        @media (max-width: 720px) { .toolbar-top { grid-template-columns: 1fr; } }
+
+        .search-wrapper { position: relative; }
+        .search-wrapper input { padding-left: 34px; }
+        .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+
+        .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-light); }
+        .filter-pill { padding: 5px 11px; font-size: 0.78rem; font-weight: 700; border-radius: 999px; border: 1px solid var(--border-color); background: #f8fafc; color: var(--text-secondary); cursor: pointer; }
+        .filter-pill.active { background: var(--text-primary); border-color: var(--text-primary); color: #ffffff; }
+
+        .toolbar-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-light); font-size: 0.82rem; color: var(--text-secondary); }
+        .checkbox-inline { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 600; }
+        .checkbox-inline input { width: 16px; height: 16px; accent-color: #16a34a; }
+
+        .patients-list { display: flex; flex-direction: column; gap: 12px; }
+        .patient-card { background: var(--bg-card); border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 15px 16px; box-shadow: var(--shadow-sm); }
+        .patient-card.is-priority { background: var(--prio-bg); border-color: var(--prio-border); border-left-width: 7px; }
+        .patient-card.is-done { background: var(--done-bg) !important; border-color: var(--done-border) !important; border-left-width: 7px; color: var(--done-text); }
+
+        .card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .card-title-block { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .queue-pos-badge { background: #e2e8f0; color: #1e293b; font-size: 0.78rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+        .patient-card.is-priority .queue-pos-badge { background: #f59e0b; color: #ffffff; }
+        .patient-card.is-done .queue-pos-badge { background: #16a34a; color: #ffffff; }
+        .reg-number { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); background: rgba(255,255,255,0.7); padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.4); }
+        .patient-name { font-size: 1.08rem; font-weight: 800; }
+
+        .prio-pill { background: var(--prio-badge-bg); color: var(--prio-badge-text); border: 1px solid #f59e0b; font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .done-pill { background: #16a34a; color: #ffffff; font-size: 0.74rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+
+        .card-top-actions { display: flex; align-items: center; gap: 6px; }
+        .icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.85); cursor: pointer; font-size: 1rem; }
+        .icon-btn.star-active { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
+        .icon-btn.delete-btn:hover { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+        .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .tag-badge { font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .tag-badge.tag-military { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+        .tag-badge.tag-veteran { background: #e0f2fe; color: #075985; border-color: #38bdf8; }
+
+        .card-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 14px; background: rgba(248,250,252,0.85); border: 1px solid rgba(203,213,225,0.7); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.86rem; margin-bottom: 12px; }
+        .detail-item { display: flex; flex-direction: column; }
+        .detail-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+        .detail-value { font-weight: 600; word-break: break-word; }
+        .detail-full { grid-column: 1 / -1; }
+
+        .card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .reg-date-info { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+
+        .btn-visited { padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; border: 2px solid #16a34a; background: #ffffff; color: #15803d; cursor: pointer; }
+        .btn-visited.visited-yes { background: #16a34a; color: #ffffff; }
+
+        .empty-state { text-align: center; padding: 48px 20px; background: var(--bg-card); border: 2px dashed var(--border-color); border-radius: var(--radius-lg); color: var(--text-muted); }
+
+        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .toast { background: #0f172a; color: #ffffff; padding: 11px 16px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; }
+        .toast.success { background: #15803d; }
+        .toast.warning { background: #b45309; }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 90; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { background: #ffffff; border-radius: var(--radius-lg); max-width: 420px; width: 100%; padding: 20px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        .auth-screen { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(15,23,42,.72); }
+        .auth-screen.hidden { display:none; }
+        .auth-card { width:min(100%,390px); background:#fff; border-radius:18px; padding:26px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+        .auth-card h1 { text-align:center; font-size:1.2rem; margin-bottom:6px; }
+        .auth-card > p { text-align:center; color:var(--text-muted); font-size:.85rem; margin-bottom:18px; }
+        .auth-card input { width:100%; padding:11px; border:1px solid var(--border-color); border-radius:8px; margin:5px 0 12px; font:inherit; }
+        .auth-error { color:#b91c1c !important; min-height:20px; margin:10px 0 0 !important; }
+        .sync-status { font-size:.75rem; color:#64748b; font-weight:700; }
+    </style>
+</head>
+<body>
+    <section id="authScreen" class="auth-screen">
+        <form id="authForm" class="auth-card">
+            <div class="brand-icon" style="margin:0 auto 12px;">🏥</div>
+            <h1>Вхід до електронного журналу</h1>
+            <p>Доступ для працівників за спільним паролем.</p>
+            <label class="field-label" for="authPassword">Спільний пароль</label>
+            <input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Введіть пароль доступу">
+            <button class="btn btn-primary" type="submit" style="width:100%;margin-top:14px;">Увійти</button>
+            <p id="authError" class="auth-error" role="alert"></p>
+        </form>
+    </section>
+    <header class="app-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-icon">🏥</div>
+                <div class="brand-title">
+                    <h1>Електронний журнал реабілітації</h1>
+                    <p>Пріоритетна черга • Облік пацієнтів та відвідувань</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span id="syncStatus" class="sync-status">● Не підключено</span>
+                <button type="button" class="btn btn-sm" id="btnLogout" style="display:none;">Вийти</button>
+                <button type="button" class="btn btn-sm" id="btnExportCsv">📊 Експорт CSV</button>
+                <button type="button" class="btn btn-sm" id="btnBackupJson">💾 Резервна копія</button>
+                <label class="btn btn-sm" style="cursor:pointer;">
+                    📂 Відновити
+                    <input type="file" id="inputRestoreJson" accept=".json" style="display:none;">
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="stats-grid" aria-label="Статистика журналу">
+            <div class="stat-card" data-quick-filter="all"><span class="stat-label">Всього в журналі</span><span class="stat-value" id="statTotal">0</span></div>
+            <div class="stat-card stat-military" data-quick-filter="Військовий"><span class="stat-label">🎖️ Військові</span><span class="stat-value" id="statMilitary">0</span></div>
+            <div class="stat-card stat-veteran" data-quick-filter="Ветеран"><span class="stat-label">🏅 Ветерани</span><span class="stat-value" id="statVeteran">0</span></div>
+            <div class="stat-card stat-family" data-quick-filter="Член родини військового"><span class="stat-label">👪 ЧРВ</span><span class="stat-value" id="statFamily">0</span></div>
+            <div class="stat-card stat-idp" data-quick-filter="ВПО"><span class="stat-label">🧳 ВПО</span><span class="stat-value" id="statIdp">0</span></div>
+            <div class="stat-card stat-civilian" data-quick-filter="Цивільний"><span class="stat-label">👤 Цивільні</span><span class="stat-value" id="statCivilian">0</span></div>
+            <div class="stat-card stat-prio" data-quick-filter="priority"><span class="stat-label">⭐ Пріоритетні</span><span class="stat-value" id="statPriority">0</span></div>
+            <div class="stat-card stat-waiting" data-quick-filter="waiting"><span class="stat-label">⏳ Очікують</span><span class="stat-value" id="statWaiting">0</span></div>
+            <div class="stat-card stat-done" data-quick-filter="done"><span class="stat-label">✅ Вже були</span><span class="stat-value" id="statDone">0</span></div>
+        </section>
+
+        <div class="main-layout">
+            <aside class="panel-card form-sticky">
+                <div class="panel-header">
+                    <h2 id="formTitle">➕ Новий запис пацієнта</h2>
+                    <span id="editModeBadge" class="edit-badge" style="display:none;">Редагування</span>
+                </div>
+
+                <form id="patientForm" novalidate>
+                    <input type="hidden" id="editingPatientId" value="">
+                    <div class="form-group">
+                        <label class="field-label" for="inputFullName">ПІБ пацієнта <span class="required-star">*</span></label>
+                        <input type="text" id="inputFullName" placeholder="Наприклад: Коваленко Олександр Петрович" required>
+                    </div>
+                    <div class="form-row-2 form-group">
+                        <div><label class="field-label" for="inputBirthDate">Дата народження</label><input type="date" id="inputBirthDate"></div>
+                        <div><label class="field-label" for="inputPhone">Номер телефону</label><input type="tel" id="inputPhone" placeholder="+380 (__) ___-__-__"></div>
+                    </div>
+                    <div class="form-group"><label class="field-label" for="inputAddress">Місце проживання</label><input type="text" id="inputAddress" placeholder="Місто / село, вулиця..."></div>
+                    <div class="form-group"><label class="field-label" for="inputDiagnosis">Діагноз</label><input type="text" id="inputDiagnosis" placeholder="Наприклад: Реабілітація після поранення..."></div>
+
+                    <div class="form-group">
+                        <label class="field-label">Категорія та стать (можна обрати декілька)</label>
+                        <div class="tags-grid" id="categoryChipsContainer">
+                            <button type="button" class="cat-chip" data-cat="Військовий">🎖️ Військовий</button>
+                            <button type="button" class="cat-chip" data-cat="Ветеран">🏅 Ветеран</button>
+                            <button type="button" class="cat-chip" data-cat="Член родини військового">👪 Член родини військового</button>
+                            <button type="button" class="cat-chip" data-cat="ВПО">🧳 ВПО</button>
+                            <button type="button" class="cat-chip" data-cat="Цивільний">👤 Цивільний</button>
+                            <button type="button" class="cat-chip" data-cat="Дитина">🧒 Дитина</button>
+                            <button type="button" class="cat-chip" data-cat="Жінка">👩 Жінка</button>
+                            <button type="button" class="cat-chip" data-cat="Чоловік">👨 Чоловік</button>
+                        </div>
+                    </div>
+
+                    <label class="priority-toggle-box" for="inputManualPriority">
+                        <div class="priority-toggle-text">
+                            <strong>⭐ Надати пріоритет поза чергою</strong>
+                            <span>Підніме анкету наверх списку</span>
+                        </div>
+                        <input type="checkbox" id="inputManualPriority">
+                    </label>
+
+                    <div class="date-mode-box">
+                        <label class="field-label">📅 Дата запису в журнал</label>
+                        <div class="segmented-control">
+                            <button type="button" class="seg-btn active" id="btnDateAuto">Автоматично (сьогодні)</button>
+                            <button type="button" class="seg-btn" id="btnDateManual">Вручну (обрати дату)</button>
+                        </div>
+                        <div id="autoDateDisplay" class="auto-date-preview"><span>Буде встановлено дату:</span><strong id="todayDateText"></strong></div>
+                        <div id="manualDateWrapper" class="manual-date-wrapper" style="display:none;"><input type="date" id="inputRegDate"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="field-label" for="inputComment">Коментар / примітки</label>
+                        <textarea id="inputComment" placeholder="Додаткова інформація..."></textarea>
+                    </div>
+
+                    <div style="display:flex; gap:8px;">
+                        <button type="submit" class="btn btn-primary" style="flex:1; padding:11px;" id="btnSubmitForm">✅ Записати в журнал</button>
+                        <button type="button" class="btn" id="btnCancelEdit" style="display:none;">Скасувати</button>
+                    </div>
+                </form>
+            </aside>
+
+            <section>
+                <div class="toolbar-card">
+                    <div class="toolbar-top">
+                        <div class="search-wrapper">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="searchInput" placeholder="Пошук за ПІБ, телефоном, діагнозом, адресою або #ID...">
+                        </div>
+                        <div>
+                            <select id="sortSelect" aria-label="Сортування списку">
+                                <option value="queue">Сортування: За чергою (пріоритетні зверху)</option>
+                                <option value="id_asc">За номером запису (1 → 9)</option>
+                                <option value="id_desc">За номером запису (9 → 1)</option>
+                                <option value="date_desc">За датою запису (спочатку новіші)</option>
+                                <option value="date_asc">За датою запису (спочатку старіші)</option>
+                                <option value="name_asc">За алфавітом ПІБ (А → Я)</option>
+                                <option value="name_desc">За алфавітом ПІБ (Я → А)</option>
+                                <option value="age_asc">За віком (від молодших до старших)</option>
+                                <option value="age_desc">За віком (від старших до молодших)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-pills" id="filterPillsContainer">
+                        <button type="button" class="filter-pill active" data-filter="all">Всі</button>
+                        <button type="button" class="filter-pill" data-filter="waiting">⏳ Очікують</button>
+                        <button type="button" class="filter-pill" data-filter="done">✅ Були (зелені)</button>
+                        <button type="button" class="filter-pill" data-filter="priority">⭐ Пріоритетні</button>
+                        <button type="button" class="filter-pill" data-filter="Військовий">🎖️ Військові</button>
+                        <button type="button" class="filter-pill" data-filter="Ветеран">🏅 Ветерани</button>
+                        <button type="button" class="filter-pill" data-filter="Член родини військового">👪 ЧРВ</button>
+                        <button type="button" class="filter-pill" data-filter="ВПО">🧳 ВПО</button>
+                        <button type="button" class="filter-pill" data-filter="Цивільний">👤 Цивільні</button>
+                        <button type="button" class="filter-pill" data-filter="Дитина">🧒 Діти</button>
+                    </div>
+
+                    <div class="toolbar-bottom">
+                        <label class="checkbox-inline" for="chkSinkDone">
+                            <input type="checkbox" id="chkSinkDone" checked>
+                            <span>Опускати «Був» (зелені картки) у самий низ списку</span>
+                        </label>
+                        <span id="shownCounterText">Показано: 0</span>
+                    </div>
+                </div>
+
+                <div class="patients-list" id="patientsListContainer"></div>
+            </section>
+        </div>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="modal-backdrop" id="deleteModal">
+        <div class="modal-box">
+            <h3>Видалити запис із журналу?</h3>
+            <p id="deleteModalText" style="margin-top:8px;color:#475569;">Цю дію неможливо скасувати.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn" id="btnCancelDelete">Скасувати</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmDelete">Видалити</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            const STORAGE_KEY = "rehab_journal_patients_v2";
+            const SETTINGS_KEY = "rehab_journal_settings_v2";
+            const memoryStore = {};
+
+            function readStorage(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return memoryStore[key] || null;
+                }
+            }
+
+            function writeStorage(key, value) {
+                memoryStore[key] = value;
+                try {
+                    window.localStorage.setItem(key, value);
+                } catch (e) {}
+            }
+
+            let patients = [];
+            let settings = { dateMode: "auto", sinkDone: true, sortBy: "queue", activeFilter: "all", searchQuery: "" };
+            let selectedCategories = new Set();
+            let pendingDeleteId = null;
+
+            const els = {
+                form: document.getElementById("patientForm"),
+                formTitle: document.getElementById("formTitle"),
+                editModeBadge: document.getElementById("editModeBadge"),
+                editingPatientId: document.getElementById("editingPatientId"),
+                inputFullName: document.getElementById("inputFullName"),
+                inputBirthDate: document.getElementById("inputBirthDate"),
+                inputPhone: document.getElementById("inputPhone"),
+                inputAddress: document.getElementById("inputAddress"),
+                inputDiagnosis: document.getElementById("inputDiagnosis"),
+                inputComment: document.getElementById("inputComment"),
+                inputManualPriority: document.getElementById("inputManualPriority"),
+                categoryChipsContainer: document.getElementById("categoryChipsContainer"),
+                btnDateAuto: document.getElementById("btnDateAuto"),
+                btnDateManual: document.getElementById("btnDateManual"),
+                autoDateDisplay: document.getElementById("autoDateDisplay"),
+                todayDateText: document.getElementById("todayDateText"),
+                manualDateWrapper: document.getElementById("manualDateWrapper"),
+                inputRegDate: document.getElementById("inputRegDate"),
+                btnSubmitForm: document.getElementById("btnSubmitForm"),
+                btnCancelEdit: document.getElementById("btnCancelEdit"),
+                searchInput: document.getElementById("searchInput"),
+                sortSelect: document.getElementById("sortSelect"),
+                filterPillsContainer: document.getElementById("filterPillsContainer"),
+                chkSinkDone: document.getElementById("chkSinkDone"),
+                shownCounterText: document.getElementById("shownCounterText"),
+                patientsListContainer: document.getElementById("patientsListContainer"),
+                statTotal: document.getElementById("statTotal"),
+                statMilitary: document.getElementById("statMilitary"),
+                statVeteran: document.getElementById("statVeteran"),
+                statFamily: document.getElementById("statFamily"),
+                statIdp: document.getElementById("statIdp"),
+                statCivilian: document.getElementById("statCivilian"),
+                statPriority: document.getElementById("statPriority"),
+                statWaiting: document.getElementById("statWaiting"),
+                statDone: document.getElementById("statDone"),
+                btnExportCsv: document.getElementById("btnExportCsv"),
+                btnBackupJson: document.getElementById("btnBackupJson"),
+                inputRestoreJson: document.getElementById("inputRestoreJson"),
+                deleteModal: document.getElementById("deleteModal"),
+                deleteModalText: document.getElementById("deleteModalText"),
+                btnCancelDelete: document.getElementById("btnCancelDelete"),
+                btnConfirmDelete: document.getElementById("btnConfirmDelete"),
+                toastContainer: document.getElementById("toastContainer"),
+                authScreen: document.getElementById("authScreen"),
+                authForm: document.getElementById("authForm"),
+                authError: document.getElementById("authError"),
+                syncStatus: document.getElementById("syncStatus"),
+                btnLogout: document.getElementById("btnLogout")
+            };
+
+            function getTodayISO() {
+                const now = new Date();
+                return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            }
+
+            function formatDateUA(isoDate) {
+                if (!isoDate) return "—";
+                const p = isoDate.split("-");
+                return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : isoDate;
+            }
+
+            function calculateAge(birthDateISO) {
+                if (!birthDateISO) return null;
+                const birth = new Date(birthDateISO);
+                if (isNaN(birth.getTime())) return null;
+                const today = new Date();
+                let age = today.getFullYear() - birth.getFullYear();
+                const m = today.getMonth() - birth.getMonth();
+                if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+                return age >= 0 ? age : null;
+            }
+
+            function escapeHTML(str) {
+                return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            }
+
+            function showToast(message, type = "info") {
+                const toast = document.createElement("div");
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                els.toastContainer.appendChild(toast);
+                setTimeout(() => toast.remove(), 2500);
+            }
+
+            function isPatientPriority(p) {
+                const cats = Array.isArray(p.categories) ? p.categories : [];
+                return Boolean(p.manualPriority) || cats.includes("Військовий") || cats.includes("Ветеран");
+            }
+
+            const SUPABASE_URL = "https://bfcfdotwpflxesygicet.supabase.co";
+            const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_t-aSibMijuNTM2bGHkzTqA_R5DAEwq9";
+            if (!window.supabase?.createClient) { throw new Error("Не вдалося завантажити модуль підключення до хмари. Оновіть сторінку."); }
+            const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+            const LOGIN_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/rehab-journal-login`;
+            const INTERNAL_STAFF_EMAIL = "rehab-journal-staff@internal.invalid";
+            let realtimeChannel = null;
+            let remoteWrite = Promise.resolve();
+
+            function saveData() {
+                if (!db) return Promise.resolve();
+                const rows = patients.map(p => ({
+                    id: p.id, full_name: p.fullName, birth_date: p.birthDate || null, phone: p.phone || null,
+                    address: p.address || null, diagnosis: p.diagnosis || null, comments: p.comment || null,
+                    categories: Array.isArray(p.categories) ? p.categories : [], priority: Boolean(p.manualPriority),
+                    journal_date: p.regDate || getTodayISO(), status: p.visited ? "visited" : "waiting",
+                    queue_number: p.queueNumber || null
+                }));
+                remoteWrite = remoteWrite.then(async () => {
+                    if (rows.length) {
+                        const { error } = await db.from("patients").upsert(rows, { onConflict: "id" });
+                        if (error) throw error;
+                    }
+                    await createDailyCloudBackup();
+                    els.syncStatus.textContent = "● Синхронізовано";
+                    els.syncStatus.style.color = "#15803d";
+                    return true;
+                }).catch(error => {
+                    console.error("Supabase save error:", error);
+                    els.syncStatus.textContent = "● Помилка синхронізації";
+                    els.syncStatus.style.color = "#b91c1c";
+                    showToast("Не вдалося зберегти зміни в хмарі", "warning");
+                    return false;
+                });
+                return remoteWrite;
+            }
+
+            function saveSettings() { writeStorage(SETTINGS_KEY, JSON.stringify(settings)); }
+
+            function mapPatient(row) {
+                return { id: row.id, recordNumber: row.record_number || 0, fullName: row.full_name || "",
+                    birthDate: row.birth_date || "", phone: row.phone || "", address: row.address || row.residence || "",
+                    diagnosis: row.diagnosis || "", comment: row.comments || "", categories: row.categories || [],
+                    manualPriority: Boolean(row.priority), regDate: row.journal_date || getTodayISO(),
+                    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+                    visited: row.status === "visited", queueNumber: row.queue_number || null };
+            }
+
+            async function loadData() {
+                try {
+                    const s = readStorage(SETTINGS_KEY);
+                    if (s) settings = { ...settings, ...JSON.parse(s) };
+                } catch (e) {}
+                const { data, error } = await db.from("patients").select("*").order("record_number", { ascending: true });
+                if (error) throw error;
+                patients = (data || []).map(mapPatient);
+                renderPatients();
+                els.syncStatus.textContent = "● Синхронізовано";
+                els.syncStatus.style.color = "#15803d";
+            }
+
+            async function createDailyCloudBackup() {
+                const { data: latest, error: readError } = await db.from("journal_backups")
+                    .select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle();
+                if (readError) throw readError;
+                const isDue = !latest || (Date.now() - new Date(latest.created_at).getTime()) >= 24 * 60 * 60 * 1000;
+                if (!isDue) return;
+                const { error } = await db.from("journal_backups").insert({
+                    label: `Автоматична резервна копія ${getTodayISO()}`,
+                    payload: { patients, exportedAt: new Date().toISOString(), schemaVersion: 1 }
+                });
+                if (error) throw error;
+            }
+
+            async function saveCloudBackup() {
+                const { error } = await db.from("journal_backups").insert({
+                    label: `Ручна резервна копія ${getTodayISO()}`,
+                    payload: { patients, exportedAt: new Date().toISOString(), schemaVersion: 1 }
+                });
+                if (error) throw error;
+            }
+
+            async function startRealtime() {
+                if (realtimeChannel) await db.removeChannel(realtimeChannel);
+                realtimeChannel = db.channel("rehab-journal-live")
+                    .on("postgres_changes", { event: "*", schema: "public", table: "patients" }, async () => {
+                        try { await loadData(); } catch (error) { console.error(error); }
+                    }).subscribe(status => {
+                        if (status === "SUBSCRIBED") {
+                            els.syncStatus.textContent = "● Онлайн-синхронізація";
+                            els.syncStatus.style.color = "#15803d";
+                        }
+                    });
+            }
+
+            function applyDateModeUI() {
+                const todayISO = getTodayISO();
+                els.todayDateText.textContent = formatDateUA(todayISO);
+                const isAuto = settings.dateMode === "auto";
+                els.btnDateAuto.classList.toggle("active", isAuto);
+                els.btnDateManual.classList.toggle("active", !isAuto);
+                els.autoDateDisplay.style.display = isAuto ? "flex" : "none";
+                els.manualDateWrapper.style.display = isAuto ? "none" : "block";
+                if (!isAuto && !els.inputRegDate.value) els.inputRegDate.value = todayISO;
+            }
+
+            function syncCategoryChipsUI() {
+                els.categoryChipsContainer.querySelectorAll(".cat-chip").forEach(btn => {
+                    btn.classList.toggle("active", selectedCategories.has(btn.getAttribute("data-cat")));
+                });
+            }
+
+            function resetForm() {
+                els.form.reset();
+                els.editingPatientId.value = "";
+                selectedCategories.clear();
+                syncCategoryChipsUI();
+                els.inputManualPriority.checked = false;
+                els.formTitle.textContent = "➕ Новий запис пацієнта";
+                els.editModeBadge.style.display = "none";
+                els.btnSubmitForm.textContent = "✅ Записати в журнал";
+                els.btnCancelEdit.style.display = "none";
+                els.inputRegDate.value = getTodayISO();
+                applyDateModeUI();
+            }
+
+            function startEditPatient(id) {
+                const p = patients.find(item => item.id === id);
+                if (!p) return;
+                els.editingPatientId.value = String(p.id);
+                els.inputFullName.value = p.fullName || "";
+                els.inputBirthDate.value = p.birthDate || "";
+                els.inputPhone.value = p.phone || "";
+                els.inputAddress.value = p.address || "";
+                els.inputDiagnosis.value = p.diagnosis || "";
+                els.inputComment.value = p.comment || "";
+                els.inputManualPriority.checked = Boolean(p.manualPriority);
+                selectedCategories = new Set(p.categories || []);
+                syncCategoryChipsUI();
+                els.btnDateManual.classList.add("active");
+                els.btnDateAuto.classList.remove("active");
+                els.autoDateDisplay.style.display = "none";
+                els.manualDateWrapper.style.display = "block";
+                els.inputRegDate.value = p.regDate || getTodayISO();
+                els.formTitle.textContent = `✏️ Редагування анкети #${p.recordNumber || "—"}`;
+                els.editModeBadge.style.display = "inline-block";
+                els.btnSubmitForm.textContent = "💾 Зберегти зміни";
+                els.btnCancelEdit.style.display = "inline-flex";
+            }
+
+            function updateStats() {
+                let military = 0, veteran = 0, family = 0, idp = 0, civilian = 0, priority = 0, done = 0;
+                patients.forEach(p => {
+                    const cats = Array.isArray(p.categories) ? p.categories : [];
+                    if (cats.includes("Військовий")) military++;
+                    if (cats.includes("Ветеран")) veteran++;
+                    if (cats.includes("Член родини військового")) family++;
+                    if (cats.includes("ВПО")) idp++;
+                    if (cats.includes("Цивільний")) civilian++;
+                    if (isPatientPriority(p)) priority++;
+                    if (p.visited) done++;
+                });
+                els.statTotal.textContent = patients.length;
+                els.statMilitary.textContent = military;
+                els.statVeteran.textContent = veteran;
+                els.statFamily.textContent = family;
+                els.statIdp.textContent = idp;
+                els.statCivilian.textContent = civilian;
+                els.statPriority.textContent = priority;
+                els.statWaiting.textContent = patients.length - done;
+                els.statDone.textContent = done;
+            }
+
+            function getProcessedPatients() {
+                const q = settings.searchQuery.trim().toLowerCase();
+                const filter = settings.activeFilter;
+                const list = patients.filter(p => {
+                    const cats = Array.isArray(p.categories) ? p.categories : [];
+                    if (filter === "waiting" && p.visited) return false;
+                    if (filter === "done" && !p.visited) return false;
+                    if (filter === "priority" && !isPatientPriority(p)) return false;
+                    if (!["all", "waiting", "done", "priority"].includes(filter) && !cats.includes(filter)) return false;
+                    if (q) {
+                        const hay = [p.id, p.fullName, p.phone, p.diagnosis, p.address, p.comment, cats.join(" ")].join(" ").toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                list.sort((a, b) => {
+                    if (settings.sinkDone && a.visited !== b.visited) return a.visited ? 1 : -1;
+                    switch (settings.sortBy) {
+                        case "id_asc": return (a.recordNumber || 0) - (b.recordNumber || 0);
+                        case "id_desc": return (b.recordNumber || 0) - (a.recordNumber || 0);
+                        case "name_asc": return (a.fullName || "").localeCompare(b.fullName || "", "uk");
+                        case "name_desc": return (b.fullName || "").localeCompare(a.fullName || "", "uk");
+                        default: {
+                            const pA = isPatientPriority(a), pB = isPatientPriority(b);
+                            if (pA !== pB) return pA ? -1 : 1;
+                            return (a.createdAt || a.id) - (b.createdAt || b.id);
+                        }
+                    }
+                });
+                return list;
+            }
+
+            function renderPatients() {
+                updateStats();
+                const list = getProcessedPatients();
+                els.shownCounterText.textContent = `Показано: ${list.length} із ${patients.length}`;
+                if (!list.length) {
+                    els.patientsListContainer.innerHTML = `<div class="empty-state"><h3>Записів не знайдено</h3></div>`;
+                    return;
+                }
+                els.patientsListContainer.innerHTML = list.map((p, idx) => {
+                    const prio = isPatientPriority(p);
+                    const cats = Array.isArray(p.categories) ? p.categories : [];
+                    return `
+                        <article class="patient-card ${prio ? "is-priority" : ""} ${p.visited ? "is-done" : ""}">
+                            <div class="card-header">
+                                <div class="card-title-block">
+                                    <span class="queue-pos-badge">№${idx + 1} у черзі</span>
+                                    <span class="reg-number">Запис #${p.recordNumber || "—"}</span>
+                                    <h3 class="patient-name">${escapeHTML(p.fullName)}</h3>
+                                    ${prio ? `<span class="prio-pill">⭐ Пріоритет</span>` : ""}
+                                    ${p.visited ? `<span class="done-pill">✓ Був</span>` : ""}
+                                </div>
+                                <div class="card-top-actions">
+                                    <button type="button" class="icon-btn ${p.manualPriority ? "star-active" : ""}" data-action="toggle-priority" data-id="${p.id}">${p.manualPriority ? "★" : "☆"}</button>
+                                    <button type="button" class="icon-btn" data-action="edit" data-id="${p.id}">✏️</button>
+                                    <button type="button" class="icon-btn delete-btn" data-action="delete" data-id="${p.id}">🗑️</button>
+                                </div>
+                            </div>
+                            <div class="card-tags">${cats.map(c => `<span class="tag-badge ${c === "Військовий" ? "tag-military" : c === "Ветеран" ? "tag-veteran" : ""}">${escapeHTML(c)}</span>`).join("")}</div>
+                            <div class="card-details">
+                                <div class="detail-item"><span class="detail-label">Дата народження</span><span class="detail-value">${escapeHTML(formatDateUA(p.birthDate))}</span></div>
+                                <div class="detail-item"><span class="detail-label">Телефон</span><span class="detail-value">${escapeHTML(p.phone || "—")}</span></div>
+                                <div class="detail-item"><span class="detail-label">Місце проживання</span><span class="detail-value">${escapeHTML(p.address || "—")}</span></div>
+                                <div class="detail-item detail-full"><span class="detail-label">Діагноз</span><span class="detail-value">${escapeHTML(p.diagnosis || "Не вказано")}</span></div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="reg-date-info">📅 Дата запису: <strong>${formatDateUA(p.regDate)}</strong></div>
+                                <button type="button" class="btn-visited ${p.visited ? "visited-yes" : ""}" data-action="toggle-visited" data-id="${p.id}">${p.visited ? "✅ Був ✓" : "⬜ Відмітити: Був"}</button>
+                            </div>
+                        </article>
+                    `;
+                }).join("");
+            }
+
+            els.categoryChipsContainer.addEventListener("click", e => {
+                const chip = e.target.closest(".cat-chip");
+                if (!chip) return;
+                const cat = chip.getAttribute("data-cat");
+                selectedCategories.has(cat) ? selectedCategories.delete(cat) : selectedCategories.add(cat);
+                syncCategoryChipsUI();
+            });
+
+            els.btnDateAuto.addEventListener("click", () => { settings.dateMode = "auto"; saveSettings(); applyDateModeUI(); });
+            els.btnDateManual.addEventListener("click", () => { settings.dateMode = "manual"; saveSettings(); applyDateModeUI(); });
+            els.btnCancelEdit.addEventListener("click", resetForm);
+
+            els.form.addEventListener("submit", e => {
+                e.preventDefault();
+                const fullName = els.inputFullName.value.trim();
+                if (!fullName) { showToast("Введіть ПІБ пацієнта", "warning"); return; }
+                const editingId = els.editingPatientId.value || null;
+                const regDate = els.manualDateWrapper.style.display !== "none" && els.inputRegDate.value ? els.inputRegDate.value : getTodayISO();
+                const record = {
+                    fullName,
+                    birthDate: els.inputBirthDate.value || "",
+                    phone: els.inputPhone.value.trim(),
+                    address: els.inputAddress.value.trim(),
+                    diagnosis: els.inputDiagnosis.value.trim(),
+                    comment: els.inputComment.value.trim(),
+                    categories: Array.from(selectedCategories),
+                    manualPriority: els.inputManualPriority.checked,
+                    regDate
+                };
+                if (editingId !== null) {
+                    const idx = patients.findIndex(p => p.id === editingId);
+                    if (idx !== -1) patients[idx] = { ...patients[idx], ...record };
+                    showToast("Анкету оновлено", "success");
+                } else {
+                    patients.push({ id: crypto.randomUUID(), ...record, createdAt: Date.now(), visited: false });
+                    showToast("Пацієнта записано", "success");
+                }
+                saveData();
+                resetForm();
+                renderPatients();
+            });
+
+            els.patientsListContainer.addEventListener("click", e => {
+                const btn = e.target.closest("[data-action]");
+                if (!btn) return;
+                const action = btn.getAttribute("data-action");
+                const id = btn.getAttribute("data-id");
+                const p = patients.find(item => item.id === id);
+                if (!p) return;
+                if (action === "toggle-visited") { p.visited = !p.visited; saveData(); renderPatients(); }
+                else if (action === "toggle-priority") { p.manualPriority = !p.manualPriority; saveData(); renderPatients(); }
+                else if (action === "edit") { startEditPatient(id); }
+                else if (action === "delete") {
+                    pendingDeleteId = id;
+                    els.deleteModalText.textContent = `Видалити запис #${id} (${p.fullName})?`;
+                    els.deleteModal.classList.add("open");
+                }
+            });
+
+            els.btnCancelDelete.addEventListener("click", () => { pendingDeleteId = null; els.deleteModal.classList.remove("open"); });
+            els.btnConfirmDelete.addEventListener("click", async () => {
+                if (pendingDeleteId !== null) {
+                    const deletingId = pendingDeleteId;
+                    const previousPatients = patients.slice();
+                    patients = patients.filter(p => p.id !== deletingId);
+                    renderPatients();
+                    els.btnConfirmDelete.disabled = true;
+                    try {
+                        const { error } = await db.from("patients").delete().eq("id", deletingId);
+                        if (error) throw error;
+                        await createDailyCloudBackup();
+                        showToast("Запис видалено", "success");
+                    } catch (error) {
+                        console.error(error);
+                        patients = previousPatients;
+                        renderPatients();
+                        showToast("Не вдалося видалити запис із хмари", "warning");
+                    } finally {
+                        els.btnConfirmDelete.disabled = false;
+                    }
+                }
+                pendingDeleteId = null;
+                els.deleteModal.classList.remove("open");
+            });
+
+            els.searchInput.addEventListener("input", e => { settings.searchQuery = e.target.value; renderPatients(); });
+            els.sortSelect.addEventListener("change", e => { settings.sortBy = e.target.value; saveSettings(); renderPatients(); });
+            els.chkSinkDone.addEventListener("change", e => { settings.sinkDone = e.target.checked; saveSettings(); renderPatients(); });
+
+            function setActiveFilter(val) {
+                settings.activeFilter = val;
+                els.filterPillsContainer.querySelectorAll(".filter-pill").forEach(pill => {
+                    pill.classList.toggle("active", pill.getAttribute("data-filter") === val);
+                });
+                renderPatients();
+            }
+
+            els.filterPillsContainer.addEventListener("click", e => {
+                const pill = e.target.closest(".filter-pill");
+                if (pill) setActiveFilter(pill.getAttribute("data-filter"));
+            });
+
+            document.querySelector(".stats-grid").addEventListener("click", e => {
+                const card = e.target.closest("[data-quick-filter]");
+                if (card) setActiveFilter(card.getAttribute("data-quick-filter"));
+            });
+
+            els.btnBackupJson.addEventListener("click", async () => {
+                try { await saveCloudBackup(); showToast("Хмарну копію створено", "success"); }
+                catch (error) { console.error(error); showToast("Хмарна копія не створена", "warning"); }
+                const blob = new Blob([JSON.stringify(patients, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `rehab_backup_${getTodayISO()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            els.inputRestoreJson.addEventListener("change", e => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async ev => {
+                    try {
+                        const imported = JSON.parse(ev.target.result);
+                        if (!Array.isArray(imported)) throw new Error();
+                        const previousPatients = patients.slice();
+                        patients = imported.map(p => ({ ...p, id: /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id || "")) ? p.id : crypto.randomUUID() }));
+                        try {
+                            const { data: existingRows, error: existingReadError } = await db.from("patients").select("id");
+                            if (existingReadError) throw existingReadError;
+                            const importedIds = new Set(patients.map(p => p.id));
+                            const staleIds = (existingRows || []).map(row => row.id).filter(id => !importedIds.has(id));
+                            const saved = await saveData();
+                            if (!saved) throw new Error("Не вдалося записати відновлені записи до хмари.");
+                            if (staleIds.length) {
+                                const { error: deleteError } = await db.from("patients").delete().in("id", staleIds);
+                                if (deleteError) throw deleteError;
+                            }
+                            await saveCloudBackup();
+                        } catch (cloudError) {
+                            console.error("Restore cloud backup error:", cloudError);
+                            patients = previousPatients;
+                            renderPatients();
+                            showToast("Не вдалося повністю відновити дані в хмарі", "warning");
+                            throw cloudError;
+                        }
+                        showToast("Резервну копію відновлено", "success");
+                        renderPatients();
+                    } catch (error) {
+                        console.error("Restore JSON error:", error);
+                        showToast("Файл не вдалося відновити. Перевірте формат JSON.", "warning");
+                    } finally {
+                        els.inputRestoreJson.value = "";
+                    }
+                };
+                reader.onerror = () => {
+                    showToast("Не вдалося прочитати файл резервної копії", "warning");
+                    els.inputRestoreJson.value = "";
+                };
+                reader.readAsText(file, "UTF-8");
+            });
+
+            const authForm = document.getElementById("authForm");
+            const authScreen = document.getElementById("authScreen");
+            const authPassword = document.getElementById("authPassword");
+            const authError = document.getElementById("authError");
+
+            async function enterJournal() {
+                authScreen.classList.add("hidden");
+                authError.textContent = "";
+                applyDateModeUI();
+                try {
+                    await loadData();
+                    await startRealtime();
+                } catch (error) {
+                    console.error("Journal initialization error:", error);
+                    els.syncStatus.textContent = "● Помилка підключення";
+                    els.syncStatus.style.color = "#b91c1c";
+                    showToast("Не вдалося завантажити дані з хмари", "warning");
+                    authScreen.classList.remove("hidden");
+                }
+            }
+
+            authForm.addEventListener("submit", async event => {
+                event.preventDefault();
+                const password = authPassword.value;
+                const submitButton = authForm.querySelector('button[type="submit"]');
+                submitButton.disabled = true;
+                authError.textContent = "";
+                try {
+                    const response = await fetch(LOGIN_FUNCTION_URL, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "apikey": SUPABASE_PUBLISHABLE_KEY
+                        },
+                        body: JSON.stringify({ password })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) throw new Error(result.error || "Не вдалося увійти.");
+                    if (!result.access_token || !result.refresh_token) throw new Error("Сервер не повернув сеанс входу.");
+                    const { error } = await db.auth.setSession({
+                        access_token: result.access_token,
+                        refresh_token: result.refresh_token
+                    });
+                    if (error) throw error;
+                    await enterJournal();
+                } catch (error) {
+                    console.error("Journal login error:", error);
+                    authError.textContent = error.message || "Помилка входу. Спробуйте ще раз.";
+                } finally {
+                    submitButton.disabled = false;
+                }
+            });
+
+            els.btnLogout.addEventListener("click", async () => {
+                try {
+                    if (realtimeChannel) {
+                        await db.removeChannel(realtimeChannel);
+                        realtimeChannel = null;
+                    }
+                    await db.auth.signOut();
+                } catch (error) {
+                    console.error("Journal logout error:", error);
+                }
+                authPassword.value = "";
+                authScreen.classList.remove("hidden");
+                els.syncStatus.textContent = "● Не підключено";
+                els.syncStatus.style.color = "#64748b";
+            });
+
+            (async () => {
+                try {
+                    const { data, error } = await db.auth.getSession();
+                    if (error) throw error;
+                    if (data.session) await enterJournal();
+                    else authScreen.classList.remove("hidden");
+                } catch (error) {
+                    console.error("Session restore error:", error);
+                    authScreen.classList.remove("hidden");
+                    authError.textContent = "Сеанс завершився. Увійдіть повторно.";
+                }
+            })();
+        })();
+    </script>
+</body>
+</html>
