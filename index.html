@@ -357,6 +357,8 @@
             </div>
             <div class="header-actions">
                 <span id="syncStatus" class="sync-status">● Не підключено</span>
+                <button id="installAppHeaderBtn" type="button" class="btn btn-sm" style="display:none;">⬇ Встановити застосунок</button>
+                <span id="installHeaderHelp" style="display:none;font-size:.72rem;color:var(--text-muted);max-width:260px;"></span>
                 <button type="button" class="btn btn-sm" id="btnLogout" style="display:none;">Вийти</button>
                 <button type="button" class="btn btn-sm" id="btnExportCsv">📊 Експорт CSV</button>
                 <button type="button" class="btn btn-sm" id="btnBackupJson">💾 Резервна копія</button>
@@ -1124,11 +1126,24 @@
 
     <script>
       (() => {
-        const installButton = document.getElementById("installAppBtn");
+        const installButtons = [
+          document.getElementById("installAppBtn"),
+          document.getElementById("installAppHeaderBtn")
+        ].filter(Boolean);
         const installHelp = document.getElementById("installHelp");
+        const headerHelp = document.getElementById("installHeaderHelp");
         let installPrompt = null;
         const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
         const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+        const showHelp = message => {
+          [installHelp, headerHelp].filter(Boolean).forEach(el => {
+            el.textContent = message;
+            el.style.display = "block";
+          });
+        };
+        const hideButtons = () => installButtons.forEach(button => button.style.display = "none");
+        const showButtons = () => installButtons.forEach(button => button.style.display = "inline-flex");
 
         if ("serviceWorker" in navigator) {
           window.addEventListener("load", () => {
@@ -1139,32 +1154,44 @@
         }
 
         if (isStandalone) {
-          installButton.style.display = "none";
+          hideButtons();
         } else if (isIOS) {
-          installButton.style.display = "none";
-          installHelp.style.display = "block";
-          installHelp.textContent = "Щоб встановити журнал на iPhone: натисніть «Поділитися» у Safari, потім «На початковий екран».";
+          showButtons();
+          showHelp("На iPhone: натисніть «Поділитися» у Safari → «На початковий екран».");
+        } else {
+          // Keep the install action visible even when the login screen is skipped
+          // by automatic session restoration or the browser delays its install event.
+          showButtons();
         }
 
         window.addEventListener("beforeinstallprompt", event => {
           event.preventDefault();
           installPrompt = event;
-          installButton.style.display = "inline-flex";
-          installHelp.style.display = "none";
+          showButtons();
+          [installHelp, headerHelp].filter(Boolean).forEach(el => el.style.display = "none");
         });
 
-        installButton.addEventListener("click", async () => {
-          if (!installPrompt) return;
-          installPrompt.prompt();
-          await installPrompt.userChoice;
-          installPrompt = null;
-          installButton.style.display = "none";
+        installButtons.forEach(button => {
+          button.addEventListener("click", async () => {
+            if (!installPrompt) {
+              const message = isIOS
+                ? "На iPhone відкрийте меню «Поділитися» у Safari та виберіть «На початковий екран»."
+                : /android/i.test(navigator.userAgent)
+                  ? "Відкрийте меню Chrome (⋮) та виберіть «Встановити застосунок» або «Додати на головний екран»."
+                  : "У Chrome або Edge відкрийте меню браузера та виберіть «Встановити Електронний журнал» або «Встановити цю сторінку як застосунок».";
+              showHelp(message);
+              return;
+            }
+            installPrompt.prompt();
+            await installPrompt.userChoice;
+            installPrompt = null;
+          });
         });
 
         window.addEventListener("appinstalled", () => {
           installPrompt = null;
-          installButton.style.display = "none";
-          installHelp.style.display = "none";
+          hideButtons();
+          [installHelp, headerHelp].filter(Boolean).forEach(el => el.style.display = "none");
         });
       })();
     </script>
