@@ -1043,6 +1043,47 @@
                 if (card) setActiveFilter(card.getAttribute("data-quick-filter"));
             });
 
+            els.btnExportCsv.addEventListener("click", () => {
+                try {
+                    const columns = [
+                        ["ПІБ пацієнта", p => p.fullName || ""],
+                        ["Дата народження", p => p.birthDate || ""],
+                        ["Телефон", p => p.phone || ""],
+                        ["Місце проживання", p => p.address || ""],
+                        ["Діагноз", p => p.diagnosis || ""],
+                        ["Категорії", p => Array.isArray(p.categories) ? p.categories.join(", ") : ""],
+                        ["Пріоритет поза чергою", p => p.manualPriority ? "Так" : "Ні"],
+                        ["Дата запису", p => p.regDate || ""],
+                        ["Статус", p => p.visited ? "Був" : "Очікує"],
+                        ["Номер у черзі", p => p.queueNumber ?? ""],
+                        ["Коментар / примітки", p => p.comment || ""]
+                    ];
+                    const escapeCsv = value => {
+                        const text = String(value ?? "").replace(/\r\n?/g, "\n");
+                        return '"' + text.replace(/"/g, '""') + '"';
+                    };
+                    const rows = [
+                        columns.map(column => escapeCsv(column[0])).join(";"),
+                        ...patients.map(patient => columns.map(column => escapeCsv(column[1](patient))).join(";"))
+                    ];
+                    const csv = "\uFEFF" + rows.join("\r\n");
+                    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = `rehab_patients_${getTodayISO()}.csv`;
+                    link.style.display = "none";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    showToast("CSV-файл підготовлено", "success");
+                } catch (error) {
+                    console.error("CSV export failed:", error);
+                    showToast("Не вдалося створити CSV-файл", "warning");
+                }
+            });
+
             els.btnBackupJson.addEventListener("click", async () => {
                 try { await saveCloudBackup(); showToast("Хмарну копію створено", "success"); }
                 catch (error) { console.error(error); showToast("Хмарна копія не створена", "warning"); }
