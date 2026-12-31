@@ -638,8 +638,22 @@
             let pendingRestore = null;
             let lastCloudSaveError = null;
 
+            async function upsertPatientsWithSessionRetry(rows) {
+                if (!rows.length) return;
+                let result = await db.from("patients").upsert(rows, { onConflict: "id" });
+                if (!result.error) return;
+                const firstError = result.error;
+                const authError = firstError.status === 401 || firstError.code === "42501" ||
+                    /JWT|token|permission denied|not authenticated/i.test(String(firstError.message || ""));
+                if (!authError) throw firstError;
+                const refreshed = await db.auth.refreshSession();
+                if (refreshed.error || !refreshed.data?.session) throw firstError;
+                result = await db.from("patients").upsert(rows, { onConflict: "id" });
+                if (result.error) throw result.error;
+            }
+
             function saveData() {
-                if (!db) return Promise.resolve();
+                if (!db) return Promise.resolve(false);
                 const rows = patients.map(p => ({
                     id: p.id, full_name: p.fullName, birth_date: p.birthDate || null, phone: p.phone || null,
                     address: p.address || null, diagnosis: p.diagnosis || null, comments: p.comment || null,
@@ -649,20 +663,19 @@
                 }));
                 lastCloudSaveError = null;
                 remoteWrite = remoteWrite.then(async () => {
-                    if (rows.length) {
-                        const { error } = await db.from("patients").upsert(rows, { onConflict: "id" });
-                        if (error) throw error;
-                    }
-                    await createDailyCloudBackup();
+                    await upsertPatientsWithSessionRetry(rows);
                     els.syncStatus.textContent = "● Синхронізовано";
                     els.syncStatus.style.color = "#15803d";
+                    // A backup failure must not mark a successfully saved patient record as unsynchronized.
+                    try { await createDailyCloudBackup(); }
+                    catch (backupError) { console.error("Daily cloud backup failed (patient data was saved):", backupError); }
                     return true;
                 }).catch(error => {
                     lastCloudSaveError = error;
                     console.error("Supabase save error:", error);
                     els.syncStatus.textContent = "● Помилка синхронізації";
                     els.syncStatus.style.color = "#b91c1c";
-                    showToast("Не вдалося зберегти зміни в хмарі", "warning");
+                    showToast("Не вдалося зберегти зміни в хмарі. Перевірте інтернет або увійдіть повторно.", "warning");
                     return false;
                 });
                 return remoteWrite;
@@ -712,6 +725,27 @@
                 });
                 if (error) throw error;
             }
+
+            let reconnectInProgress = false;
+            window.addEventListener("online", async () => {
+                if (reconnectInProgress) return;
+                reconnectInProgress = true;
+                try {
+                    const { data, error } = await db.auth.refreshSession();
+                    if (error || !data?.session) throw error || new Error("Сеанс доступу завершився");
+                    await loadData();
+                    await startRealtime();
+                    showToast("З'єднання з хмарою відновлено", "success");
+                } catch (error) {
+                    console.error("Cloud reconnect failed:", error);
+                    els.syncStatus.textContent = "● Потрібен повторний вхід";
+                    els.syncStatus.style.color = "#b91c1c";
+                    showToast("Інтернет відновлено, але сеанс хмари завершився. Увійдіть повторно.", "warning");
+                    document.getElementById("authScreen").classList.remove("hidden");
+                } finally {
+                    reconnectInProgress = false;
+                }
+            });
 
             async function startRealtime() {
                 if (realtimeChannel) await db.removeChannel(realtimeChannel);
