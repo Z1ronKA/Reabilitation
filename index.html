@@ -1048,7 +1048,7 @@
                     const columns = [
                         ["ПІБ пацієнта", p => p.fullName || ""],
                         ["Дата народження", p => p.birthDate || ""],
-                        ["Телефон", p => p.phone || ""],
+                        ["Телефон", p => p.phone ? "'" + String(p.phone) : ""],
                         ["Місце проживання", p => p.address || ""],
                         ["Діагноз", p => p.diagnosis || ""],
                         ["Категорії", p => Array.isArray(p.categories) ? p.categories.join(", ") : ""],
