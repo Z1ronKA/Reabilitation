@@ -635,6 +635,7 @@
             const INTERNAL_STAFF_EMAIL = "rehab-journal-staff@internal.invalid";
             let realtimeChannel = null;
             let remoteWrite = Promise.resolve();
+            let pendingRestore = null;
 
             function saveData() {
                 if (!db) return Promise.resolve();
@@ -995,6 +996,51 @@
                 URL.revokeObjectURL(url);
             });
 
+            async function restorePatientsToCloud(imported) {
+                const previousPatients = patients.slice();
+                const normalized = imported.map(p => ({
+                    ...p,
+                    id: /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id || "")) ? p.id : crypto.randomUUID()
+                }));
+                pendingRestore = normalized;
+                try {
+                    // Keep a cloud snapshot of the current data before replacing it.
+                    await saveCloudBackup();
+                    const { data: existingRows, error: existingReadError } = await db.from("patients").select("id");
+                    if (existingReadError) throw existingReadError;
+
+                    patients = normalized;
+                    renderPatients();
+                    const saved = await saveData();
+                    if (!saved) throw new Error("Не вдалося записати відновлені записи до хмари.");
+
+                    const importedIds = new Set(normalized.map(p => p.id));
+                    const staleIds = (existingRows || []).map(row => row.id).filter(id => !importedIds.has(id));
+                    if (staleIds.length) {
+                        const { error: deleteError } = await db.from("patients").delete().in("id", staleIds);
+                        if (deleteError) throw deleteError;
+                    }
+                    await saveCloudBackup();
+                    pendingRestore = null;
+                    showToast("Резервну копію відновлено в хмарі", "success");
+                    renderPatients();
+                    return true;
+                } catch (error) {
+                    console.error("Restore cloud backup error:", error);
+                    patients = previousPatients;
+                    renderPatients();
+                    const authFailure = error?.status === 401 || error?.code === "42501" ||
+                        /JWT|token|permission denied|не авториз|row-level security/i.test(String(error?.message || ""));
+                    if (authFailure) {
+                        authScreen.classList.remove("hidden");
+                        authError.textContent = "Сеанс доступу до хмари завершився. Увійдіть спільним паролем — відновлення продовжиться автоматично.";
+                    } else {
+                        showToast("Відновлення не завершено. Файл збережено для повторної спроби.", "warning");
+                    }
+                    return false;
+                }
+            }
+
             els.inputRestoreJson.addEventListener("change", e => {
                 const file = e.target.files && e.target.files[0];
                 if (!file) return;
@@ -1002,33 +1048,11 @@
                 reader.onload = async ev => {
                     try {
                         const imported = JSON.parse(ev.target.result);
-                        if (!Array.isArray(imported)) throw new Error();
-                        const previousPatients = patients.slice();
-                        patients = imported.map(p => ({ ...p, id: /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id || "")) ? p.id : crypto.randomUUID() }));
-                        try {
-                            const { data: existingRows, error: existingReadError } = await db.from("patients").select("id");
-                            if (existingReadError) throw existingReadError;
-                            const importedIds = new Set(patients.map(p => p.id));
-                            const staleIds = (existingRows || []).map(row => row.id).filter(id => !importedIds.has(id));
-                            const saved = await saveData();
-                            if (!saved) throw new Error("Не вдалося записати відновлені записи до хмари.");
-                            if (staleIds.length) {
-                                const { error: deleteError } = await db.from("patients").delete().in("id", staleIds);
-                                if (deleteError) throw deleteError;
-                            }
-                            await saveCloudBackup();
-                        } catch (cloudError) {
-                            console.error("Restore cloud backup error:", cloudError);
-                            patients = previousPatients;
-                            renderPatients();
-                            showToast("Не вдалося повністю відновити дані в хмарі", "warning");
-                            throw cloudError;
-                        }
-                        showToast("Резервну копію відновлено", "success");
-                        renderPatients();
+                        if (!Array.isArray(imported)) throw new Error("Файл має містити масив записів.");
+                        await restorePatientsToCloud(imported);
                     } catch (error) {
                         console.error("Restore JSON error:", error);
-                        showToast("Файл не вдалося відновити. Перевірте формат JSON.", "warning");
+                        showToast("Файл не вдалося прочитати. Перевірте формат JSON.", "warning");
                     } finally {
                         els.inputRestoreJson.value = "";
                     }
@@ -1085,6 +1109,7 @@
                     });
                     if (error) throw error;
                     await enterJournal();
+                    if (pendingRestore) await restorePatientsToCloud(pendingRestore);
                 } catch (error) {
                     console.error("Journal login error:", error);
                     authError.textContent = error.message || "Помилка входу. Спробуйте ще раз.";
