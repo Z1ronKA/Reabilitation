@@ -175,8 +175,29 @@
             box-shadow: var(--shadow-md);
         }
 
-        .form-sticky { position: sticky; top: 84px; }
-        @media (max-width: 1024px) { .form-sticky { position: static; } }
+        /* Keep the patient-entry column independently scrollable so the journal
+           list and the overall page do not need to move to reach the submit button. */
+        .form-sticky {
+            position: sticky;
+            top: 84px;
+            max-height: calc(100vh - 104px);
+            max-height: calc(100dvh - 104px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
+            scrollbar-width: thin;
+        }
+        .form-sticky::-webkit-scrollbar { width: 8px; }
+        .form-sticky::-webkit-scrollbar-thumb { background: #aab6c5; border-radius: 8px; }
+        .form-sticky::-webkit-scrollbar-track { background: transparent; }
+        @media (max-width: 1024px) {
+            .form-sticky {
+                position: static;
+                max-height: calc(100vh - 120px);
+                max-height: calc(100dvh - 120px);
+                overflow-y: auto;
+            }
+        }
 
         .panel-header {
             display: flex;
