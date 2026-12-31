@@ -636,6 +636,7 @@
             let realtimeChannel = null;
             let remoteWrite = Promise.resolve();
             let pendingRestore = null;
+            let lastCloudSaveError = null;
 
             function saveData() {
                 if (!db) return Promise.resolve();
@@ -646,6 +647,7 @@
                     journal_date: p.regDate || getTodayISO(), status: p.visited ? "visited" : "waiting",
                     queue_number: p.queueNumber || null
                 }));
+                lastCloudSaveError = null;
                 remoteWrite = remoteWrite.then(async () => {
                     if (rows.length) {
                         const { error } = await db.from("patients").upsert(rows, { onConflict: "id" });
@@ -656,6 +658,7 @@
                     els.syncStatus.style.color = "#15803d";
                     return true;
                 }).catch(error => {
+                    lastCloudSaveError = error;
                     console.error("Supabase save error:", error);
                     els.syncStatus.textContent = "● Помилка синхронізації";
                     els.syncStatus.style.color = "#b91c1c";
@@ -1012,7 +1015,7 @@
                     patients = normalized;
                     renderPatients();
                     const saved = await saveData();
-                    if (!saved) throw new Error("Не вдалося записати відновлені записи до хмари.");
+                    if (!saved) throw lastCloudSaveError || new Error("Не вдалося записати відновлені записи до хмари.");
 
                     const importedIds = new Set(normalized.map(p => p.id));
                     const staleIds = (existingRows || []).map(row => row.id).filter(id => !importedIds.has(id));
