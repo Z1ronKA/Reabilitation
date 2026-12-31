@@ -904,6 +904,7 @@
                                 <div class="detail-item"><span class="detail-label">Телефон</span><span class="detail-value">${escapeHTML(p.phone || "—")}</span></div>
                                 <div class="detail-item"><span class="detail-label">Місце проживання</span><span class="detail-value">${escapeHTML(p.address || "—")}</span></div>
                                 <div class="detail-item detail-full"><span class="detail-label">Діагноз</span><span class="detail-value">${escapeHTML(p.diagnosis || "Не вказано")}</span></div>
+                                ${p.comment && String(p.comment).trim() ? `<div class="detail-item detail-full patient-comment"><span class="detail-label">Коментар / примітки</span><span class="detail-value">${escapeHTML(p.comment)}</span></div>` : ""}
                             </div>
                             <div class="card-footer">
                                 <div class="reg-date-info">📅 Дата запису: <strong>${formatDateUA(p.regDate)}</strong></div>
